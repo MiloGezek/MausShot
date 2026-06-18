@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+build/
+dist/
+
+# Virtuelle Umgebung
+.venv/
+venv/
+env/
+
+# MausShot: lokale Laufzeit- und Testartefakte
+mausshot_error.log
+smoke.txt
+diag.txt
+_grabtest.png
+Screenshot_*.png
+*_kombiniert.png
+
+# Editor / IDE
+.idea/
+.vscode/
+*.swp
+
+# Claude Code Sitzungs- und Memory-Daten (gehoeren nicht ins Repo)
+.claude/
+
+# Windows
+Thumbs.db
+Desktop.ini

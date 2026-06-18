@@ -1,0 +1,4 @@
+# Zusaetzliche Pakete fuer Entwicklung und Tests
+-r requirements.txt
+flake8>=7
+pytest>=8
