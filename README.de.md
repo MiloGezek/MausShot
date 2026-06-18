@@ -88,7 +88,7 @@ Bedienung:
 | Zurück-Taste (X1) ~0,4 s halten | Sammel-Modus: mehrere Ausschnitte; erneut halten oder Rechtsklick setzt alle zu einem Bild zusammen |
 | Kurzer Tastendruck | normale Vor-/Zurück-Navigation |
 | ESC oder Rechtsklick (Einzel) | Auswahl abbrechen |
-| Tray-Icon Rechtsklick | Aktiv/Pausiert, Ordner öffnen, Beenden |
+| Tray-Icon Rechtsklick | Aktiv/Pausiert, Sprache, Ordner öffnen, Beenden |
 
 Während des Ziehens zeigt eine kleine Einblendung Größe und Position des
 Ausschnitts an; nach dem Speichern erscheint kurz eine Bestätigung.
@@ -112,9 +112,13 @@ Die Einstellungen stehen oben in `mausshot.py` im Block `EINSTELLUNGEN`:
 | `SAVE_DIR` | Zielordner der Screenshots |
 | `DIM` | Abdunklung des eingefrorenen Bildes (0.0 bis 1.0) |
 | `COMBINE_GAP` | Abstand (px) zwischen Bildern im kombinierten Sammel-Bild |
+| `LANGUAGE` | Oberflächensprache: `"de"` oder `"en"` (auch zur Laufzeit im Tray umschaltbar) |
 
 Eine separate Konfigurationsdatei gibt es bewusst nicht. Für ein Tool dieser
 Größe sind ein paar Konstanten im Skript übersichtlicher.
+
+Die Oberfläche startet in der Sprache aus `LANGUAGE` und lässt sich jederzeit
+über das Tray-Menü umschalten (Sprache / Language).
 
 ## Beispiele
 
@@ -167,7 +171,6 @@ Nichts davon ist versprochen, eher eine Liste, was als Nächstes sinnvoll wäre:
 - Schnellaufnahme ohne Auswahl (ganzer Bildschirm oder aktives Fenster)
 - Optionale Konfigurationsdatei statt Konstanten im Skript
 - Eigenständige `.exe` (PyInstaller), damit kein Python nötig ist
-- Englische README
 
 ## Mitwirken
 

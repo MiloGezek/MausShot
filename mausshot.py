@@ -62,7 +62,98 @@ SAVE_DIR = Path.home() / "Pictures" / "MausShot"
 DIM = 0.45
 # Abstand (px) zwischen den Bildern im kombinierten Sammel-Bild:
 COMBINE_GAP = 10
+# Startsprache der Oberflaeche: "de" oder "en"
+# (zur Laufzeit ueber das Tray-Menue umschaltbar)
+LANGUAGE = "de"
 # ==========================================================================
+
+
+# --- Uebersetzungen --------------------------------------------------------
+STRINGS = {
+    "de": {
+        "tray_active": "Aktiv",
+        "tray_language": "Sprache / Language",
+        "tray_open_folder": "Screenshot-Ordner öffnen",
+        "tray_quit": "Beenden",
+        "title_active": "MausShot - aktiv",
+        "title_paused": "MausShot - pausiert",
+        "multi_hint": "Ausschnitt aufziehen   •   Zurück-Taste / Rechtsklick "
+                      "= fertig   •   ESC = abbrechen",
+        "multi_counter": "Gesammelt: {n}",
+        "flash_saved": "✔ Screenshot gespeichert",
+        "flash_combined": "✔ {n} Ausschnitt(e) kombiniert",
+        "flash_clip": "  +  Zwischenablage",
+        "clip_suffix": "  + Zwischenablage",
+        "msg_cancelled": "Abgebrochen.",
+        "msg_saved": "Gespeichert: {path}  ({w}x{h}){clip}",
+        "msg_multistart": "Sammel-Modus: Ausschnitte aufziehen, "
+                          "Zurück-Taste = fertig.",
+        "msg_collection": "Sammlung ({n}) -> {path}  ({w}x{h}){clip}",
+        "msg_collection_cancelled": "Sammlung abgebrochen.",
+        "msg_active": "Aktiv.",
+        "msg_paused": "Pausiert.",
+        "banner_running": " MausShot läuft.",
+        "banner_single": "  {b} halten >= {ms} ms  -> Einzel-Screenshot "
+                         "(Zwischenablage + Datei)",
+        "banner_batch": "  {b} halten >= {ms} ms  -> Sammeln (mehrere "
+                        "Ausschnitte), erneut halten = fertig",
+        "banner_short": "  Kurzer Tipp = normale Navigation.",
+        "banner_savedir": "  Speicherort: {dir}",
+        "banner_tray": "  Tray-Icon unten rechts: Rechtsklick -> "
+                       "Aktiv/Pausiert/Beenden",
+        "hook_error": "FEHLER: Maus-Hook nicht gesetzt:",
+        "clip_unavailable": "Zwischenablage nicht verfügbar.",
+        "already_running": "MausShot läuft bereits.",
+    },
+    "en": {
+        "tray_active": "Active",
+        "tray_language": "Sprache / Language",
+        "tray_open_folder": "Open screenshot folder",
+        "tray_quit": "Quit",
+        "title_active": "MausShot - active",
+        "title_paused": "MausShot - paused",
+        "multi_hint": "Drag a region   •   back button / right-click = done "
+                      "  •   ESC = cancel",
+        "multi_counter": "Collected: {n}",
+        "flash_saved": "✔ Screenshot saved",
+        "flash_combined": "✔ {n} region(s) combined",
+        "flash_clip": "  +  clipboard",
+        "clip_suffix": "  + clipboard",
+        "msg_cancelled": "Cancelled.",
+        "msg_saved": "Saved: {path}  ({w}x{h}){clip}",
+        "msg_multistart": "Collect mode: drag regions, back button = done.",
+        "msg_collection": "Collection ({n}) -> {path}  ({w}x{h}){clip}",
+        "msg_collection_cancelled": "Collection cancelled.",
+        "msg_active": "Active.",
+        "msg_paused": "Paused.",
+        "banner_running": " MausShot is running.",
+        "banner_single": "  hold {b} >= {ms} ms  -> single screenshot "
+                         "(clipboard + file)",
+        "banner_batch": "  hold {b} >= {ms} ms  -> collect (multiple regions), "
+                        "hold again = done",
+        "banner_short": "  Short press = normal navigation.",
+        "banner_savedir": "  Save folder: {dir}",
+        "banner_tray": "  Tray icon (bottom right): right-click -> "
+                       "Active/Paused/Quit",
+        "hook_error": "ERROR: mouse hook could not be set:",
+        "clip_unavailable": "Clipboard not available.",
+        "already_running": "MausShot is already running.",
+    },
+}
+
+_lang = LANGUAGE if LANGUAGE in STRINGS else "de"
+
+
+def tr(key, **kw):
+    """Uebersetzten Text fuer die aktuelle Sprache liefern."""
+    text = STRINGS.get(_lang, STRINGS["de"]).get(key, key)
+    return text.format(**kw) if kw else text
+
+
+def set_language(lang):
+    global _lang
+    if lang in STRINGS:
+        _lang = lang
 
 
 user32 = ctypes.WinDLL("user32", use_last_error=True)
@@ -167,7 +258,7 @@ def image_to_clipboard(img):
             break
         time.sleep(0.02)
     if not opened:
-        print("Zwischenablage nicht verfuegbar.", flush=True)
+        print(tr("clip_unavailable"), flush=True)
         return False
     try:
         user32.EmptyClipboard()
@@ -243,8 +334,7 @@ class GestureTrigger(threading.Thread):
         hmod = kernel32.GetModuleHandleW(None)
         self._hook = user32.SetWindowsHookExW(WH_MOUSE_LL, self._proc, hmod, 0)
         if not self._hook:
-            print("FEHLER: Maus-Hook nicht gesetzt:",
-                  ctypes.get_last_error(), flush=True)
+            print(tr("hook_error"), ctypes.get_last_error(), flush=True)
             return
         msg = wintypes.MSG()
         while user32.GetMessageW(ctypes.byref(msg), None, 0, 0) > 0:
@@ -413,12 +503,10 @@ class MultiSnipOverlay:
                                      stipple=st, width=0)
         self.hint = self.canvas.create_text(
             w // 2, 24, anchor="n", fill="white",
-            font=("Segoe UI", 12, "bold"),
-            text="Ausschnitt aufziehen   •   Zurueck-Taste / Rechtsklick = "
-                 "fertig   •   ESC = abbrechen")
+            font=("Segoe UI", 12, "bold"), text=tr("multi_hint"))
         self.counter = self.canvas.create_text(
             w // 2, 48, anchor="n", fill="#30d158",
-            font=("Segoe UI", 11, "bold"), text="Gesammelt: 0")
+            font=("Segoe UI", 11, "bold"), text=tr("multi_counter", n=0))
         # persistente Live-Elemente (nur per coords/itemconfigure bewegt)
         self._live = self.canvas.create_rectangle(
             0, 0, 0, 0, outline="#ff3b30", width=2, state="hidden")
@@ -476,7 +564,7 @@ class MultiSnipOverlay:
                                 width=0)
         self.canvas.create_text(ax + 11, ay + 11, fill="white",
                                 font=("Segoe UI", 10, "bold"), text=str(n))
-        self.canvas.itemconfigure(self.counter, text=f"Gesammelt: {n}")
+        self.canvas.itemconfigure(self.counter, text=tr("multi_counter", n=n))
         self.canvas.tag_raise(self.hint)
         self.canvas.tag_raise(self.counter)
 
@@ -581,14 +669,14 @@ class MausShot:
     def _finish_single(self, crop):
         self.busy = False
         if crop is None:
-            print("Abgebrochen.", flush=True)
+            print(tr("msg_cancelled"), flush=True)
             return
         path = self._save(crop)
         ok = image_to_clipboard(crop)
-        print(f"Gespeichert: {path}  ({crop.width}x{crop.height})"
-              f"{'  + Zwischenablage' if ok else ''}", flush=True)
-        self._flash("✔ Screenshot gespeichert"
-                    + ("  +  Zwischenablage" if ok else ""))
+        clip = tr("clip_suffix") if ok else ""
+        print(tr("msg_saved", path=path, w=crop.width, h=crop.height,
+                 clip=clip), flush=True)
+        self._flash(tr("flash_saved") + (tr("flash_clip") if ok else ""))
 
     def _start_multi(self):
         self.busy = True
@@ -597,44 +685,68 @@ class MausShot:
         full = grab_virtual(self._sct, vx, vy, vw, vh)
         self.multi_overlay = MultiSnipOverlay(self.root, full, vx, vy, vw, vh,
                                               self._multi_finished)
-        print("Sammel-Modus: Ausschnitte aufziehen, Zurueck-Taste = fertig.",
-              flush=True)
+        print(tr("msg_multistart"), flush=True)
 
     def _multi_finished(self, crops):
         self.multi_active = False
         self.multi_overlay = None
         self.busy = False
         if not crops:
-            print("Sammlung abgebrochen.", flush=True)
+            print(tr("msg_collection_cancelled"), flush=True)
             return
         combined = crops[0] if len(crops) == 1 else combine_vertical(crops)
         path = self._save(combined, suffix="_kombiniert")
         ok = image_to_clipboard(combined)
-        print(f"Sammlung ({len(crops)}) -> {path}  "
-              f"({combined.width}x{combined.height})"
-              f"{'  + Zwischenablage' if ok else ''}", flush=True)
-        self._flash(f"✔ {len(crops)} Ausschnitt(e) kombiniert"
-                    + ("  +  Zwischenablage" if ok else ""))
+        clip = tr("clip_suffix") if ok else ""
+        print(tr("msg_collection", n=len(crops), path=path,
+                 w=combined.width, h=combined.height, clip=clip), flush=True)
+        self._flash(tr("flash_combined", n=len(crops))
+                    + (tr("flash_clip") if ok else ""))
 
     # --- Tray-Icon ---------------------------------------------------------
     def _build_icon(self):
+        lang_menu = Menu(
+            MenuItem("Deutsch", self._set_lang_de,
+                     checked=lambda item: _lang == "de", radio=True),
+            MenuItem("English", self._set_lang_en,
+                     checked=lambda item: _lang == "en", radio=True),
+        )
         menu = Menu(
-            MenuItem("Aktiv", self._toggle,
+            MenuItem(lambda item: tr("tray_active"), self._toggle,
                      checked=lambda item: self.enabled),
             Menu.SEPARATOR,
-            MenuItem("Screenshot-Ordner öffnen", self._open_folder),
-            MenuItem("Beenden", self._quit),
+            MenuItem(lambda item: tr("tray_language"), lang_menu),
+            MenuItem(lambda item: tr("tray_open_folder"), self._open_folder),
+            MenuItem(lambda item: tr("tray_quit"), self._quit),
         )
         self.icon = pystray.Icon("MausShot", make_icon(True),
-                                 "MausShot - aktiv", menu)
+                                 tr("title_active"), menu)
+
+    def _update_title(self):
+        if self.icon is not None:
+            self.icon.title = (tr("title_active") if self.enabled
+                               else tr("title_paused"))
 
     def _toggle(self, icon, item):
         self.enabled = not self.enabled
         if self.trig is not None:
             self.trig.enabled = self.enabled
         icon.icon = make_icon(self.enabled)
-        icon.title = "MausShot - aktiv" if self.enabled else "MausShot - pausiert"
-        print("Aktiv." if self.enabled else "Pausiert.", flush=True)
+        self._update_title()
+        print(tr("msg_active") if self.enabled else tr("msg_paused"),
+              flush=True)
+
+    def _set_lang_de(self, icon, item):
+        self._set_lang("de")
+
+    def _set_lang_en(self, icon, item):
+        self._set_lang("en")
+
+    def _set_lang(self, lang):
+        set_language(lang)
+        self._update_title()
+        if self.icon is not None:
+            self.icon.update_menu()
 
     def _open_folder(self, icon, item):
         try:
@@ -660,16 +772,15 @@ class MausShot:
         threading.Thread(target=self.icon.run, daemon=True).start()
 
         print("=" * 62)
-        print(" MausShot laeuft.")
+        print(tr("banner_running"))
         if SINGLE_BUTTON:
-            print(f"  {SINGLE_BUTTON.upper()} halten >= {LONG_PRESS_MS} ms"
-                  "  -> Einzel-Screenshot (Zwischenablage + Datei)")
+            print(tr("banner_single", b=SINGLE_BUTTON.upper(),
+                     ms=LONG_PRESS_MS))
         if BATCH_BUTTON:
-            print(f"  {BATCH_BUTTON.upper()} halten >= {LONG_PRESS_MS} ms"
-                  "  -> Sammeln (mehrere Ausschnitte), erneut halten = fertig")
-        print("  Kurzer Tipp = normale Navigation.")
-        print(f"  Speicherort: {SAVE_DIR}")
-        print("  Tray-Icon unten rechts: Rechtsklick -> Aktiv/Pausiert/Beenden")
+            print(tr("banner_batch", b=BATCH_BUTTON.upper(), ms=LONG_PRESS_MS))
+        print(tr("banner_short"))
+        print(tr("banner_savedir", dir=SAVE_DIR))
+        print(tr("banner_tray"))
         print("=" * 62, flush=True)
 
         if "--test" in sys.argv:
@@ -689,7 +800,7 @@ def _single_instance():
 
 if __name__ == "__main__":
     if not _single_instance():
-        print("MausShot laeuft bereits.", flush=True)
+        print(tr("already_running"), flush=True)
         sys.exit(0)
     try:
         MausShot().run()

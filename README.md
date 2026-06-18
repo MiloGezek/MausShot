@@ -90,7 +90,7 @@ Usage:
 | Hold back (X1) ~0.4 s | Collect mode: several regions; hold again or right-click to stitch into one image |
 | Short press | normal forward/back navigation |
 | ESC or right-click (single) | cancel the selection |
-| Tray icon right-click | Active/Paused, open folder, quit |
+| Tray icon right-click | Active/Paused, language, open folder, quit |
 
 While dragging, a small label shows the size and position of the region; after
 saving, a short confirmation appears.
@@ -114,9 +114,13 @@ Settings live at the top of `mausshot.py` in the `EINSTELLUNGEN` block:
 | `SAVE_DIR` | target folder for screenshots |
 | `DIM` | dimming of the frozen image while selecting (0.0 to 1.0) |
 | `COMBINE_GAP` | gap (px) between images in the stitched collect image |
+| `LANGUAGE` | UI language: `"de"` or `"en"` (also switchable at runtime via the tray) |
 
 There is deliberately no separate config file. For a tool this size a few
 constants in the script are easier to follow.
+
+The interface starts in the language set by `LANGUAGE` and can be switched
+anytime from the tray menu (Sprache / Language).
 
 ## Examples
 
@@ -142,8 +146,6 @@ standard signal, a key code, or really nothing at all.
 - Windows only.
 - Works only with buttons that send X1/X2. Buttons bound exclusively through
   vendor software send nothing otherwise, and MausShot cannot capture those.
-- The in-app text (tray menu, overlay hints, console output) is currently in
-  German. The tool itself works regardless of language.
 - The selection overlay dims with a stipple pattern (not a true alpha layer).
   It works, but looks a bit coarse.
 - On Windows 11 the tray icon often ends up in the overflow behind the `^`
@@ -170,7 +172,6 @@ Nothing here is promised, more a list of what would make sense next:
 - Quick capture without a selection (whole screen or active window)
 - Optional config file instead of constants in the script
 - A standalone `.exe` (PyInstaller) so Python isn't required
-- Translate the in-app text to English
 
 ## Contributing
 

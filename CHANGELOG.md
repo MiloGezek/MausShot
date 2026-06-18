@@ -7,6 +7,10 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- Switchable interface language (German/English): set via the `LANGUAGE` option
+  and changeable at runtime from the tray menu (Sprache / Language).
+
 ## [0.1.0] - 2026-06-18
 
 First public release. The tool has been in daily personal use for a while and is
