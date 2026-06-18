@@ -46,7 +46,7 @@ import pystray  # noqa: E402
 from pystray import Menu, MenuItem  # noqa: E402
 from PIL import Image, ImageTk, ImageDraw  # noqa: E402
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 
 
 # ============================ EINSTELLUNGEN ================================

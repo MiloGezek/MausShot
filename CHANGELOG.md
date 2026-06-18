@@ -7,6 +7,8 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-06-18
+
 ### Added
 - Switchable interface language (German/English): set via the `LANGUAGE` option
   and changeable at runtime from the tray menu (Sprache / Language).
@@ -31,5 +33,6 @@ now cleaned up and published.
 - Diagnostic tools under `tools/` to detect what signals the mouse buttons send
   (`detect_button.py`, `detect_raw.py`).
 
-[Unreleased]: https://github.com/MiloGezek/MausShot/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/MiloGezek/MausShot/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/MiloGezek/MausShot/releases/tag/v0.1.1
 [0.1.0]: https://github.com/MiloGezek/MausShot/releases/tag/v0.1.0
